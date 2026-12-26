@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  
+  
+  <title>Tinkcat模型云端部署选型 | WN</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <meta name="description" content="Thinkcat 推理性能、成本与部署平台实测 更大的显存并不总能换来成比例的收益。一次真实在线数据测试告诉我们：在小请求场景下，4090 48GB 的吞吐提升超过 30%；但在几千到十几万行的真实业务数据上，24GB 反而更有性价比。  一、测试配置   配置项 RTX 4090 24GB RTX 4090 48GB    模型版本 Thinkcat v1.0.2 Thinkcat v1.0.2">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Tinkcat模型云端部署选型">
+<meta property="og:url" content="https://wenjiajun-wn.github.io/2026/12/26/Tinkcat%E6%A8%A1%E5%9E%8B%E4%BA%91%E7%AB%AF%E9%83%A8%E7%BD%B2%E9%80%89%E5%9E%8B/index.html">
+<meta property="og:site_name" content="WN">
+<meta property="og:description" content="Thinkcat 推理性能、成本与部署平台实测 更大的显存并不总能换来成比例的收益。一次真实在线数据测试告诉我们：在小请求场景下，4090 48GB 的吞吐提升超过 30%；但在几千到十几万行的真实业务数据上，24GB 反而更有性价比。  一、测试配置   配置项 RTX 4090 24GB RTX 4090 48GB    模型版本 Thinkcat v1.0.2 Thinkcat v1.0.2">
+<meta property="og:locale" content="en_US">
+<meta property="article:published_time" content="2026-12-25T16:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-26T08:50:06.883Z">
+<meta property="article:author" content="wn">
+<meta property="article:tag" content="Tinkcat">
+<meta name="twitter:card" content="summary">
+  
+    <link rel="alternate" href="/atom.xml" title="WN" type="application/atom+xml">
+  
+  
+    <link rel="shortcut icon" href="/favicon.png">
+  
+  
+  
+<link rel="stylesheet" href="/css/style.css">
+
+  
+    
+<link rel="stylesheet" href="/fancybox/jquery.fancybox.min.css">
+
+  
+  
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fork-awesome@1.2.0/css/fork-awesome.min.css">
+
+<!-- hexo injector head_end start --><link rel="stylesheet" href="/css/custom.css"><link rel="stylesheet" href="/css/responsive.css"><link rel="stylesheet" href="/css/blog-refresh.css"><link rel="stylesheet" href="/css/reference-exact.css"><!-- hexo injector head_end end --><meta name="generator" content="Hexo 7.3.0"></head>
+
+<body class="page-reading">
+  <a class="skip-link" href="#main">跳到正文</a>
+  <div id="container">
+    <div id="wrap">
+      <header id="header">
+  <div id="banner" aria-hidden="true"></div>
+  <div class="site-toolbar outer">
+    
+    
+    <nav class="desktop-nav" aria-label="主导航">
+      
+        <a href="/">首页</a>
+      
+        <a href="/archives">归档</a>
+      
+    </nav>
+    <details class="mobile-menu site-disclosure">
+      <summary>菜单 <span aria-hidden="true">⌄</span></summary>
+      <nav class="disclosure-panel" aria-label="手机主导航">
+        
+          <a href="/">首页</a>
+        
+          <a href="/archives">归档</a>
+        
+      </nav>
+    </details>
+    <div class="toolbar-actions">
+      
+      <details class="site-search site-disclosure">
+        <summary>搜索 <span aria-hidden="true">⌄</span></summary>
+        <form class="disclosure-panel site-search-form" action="https://www.google.com/search" method="get" role="search">
+          <label for="site-query">搜索本站文章</label>
+          <div class="search-controls">
+            <input id="site-query" type="search" name="q" placeholder="输入文章关键词" required>
+            <button type="submit">搜索</button>
+          </div>
+          <input type="hidden" name="sitesearch" value="https://wenjiajun-wn.github.io">
+          <p>通过 Google 搜索本站内容</p>
+        </form>
+      </details>
+      <a class="github-header-link" href="https://github.com/wenjiajun-wn" target="_blank" rel="noopener noreferrer" aria-label="访问 WN 的 GitHub 主页">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path fill="currentColor" d="M12 .7a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2.23c-3.22.7-3.9-1.37-3.9-1.37-.52-1.34-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.57-.29-5.28-1.29-5.28-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.16 1.18a10.98 10.98 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.59.23 2.77.11 3.06.74.81 1.19 1.84 1.19 3.1 0 4.41-2.71 5.39-5.29 5.68.42.36.79 1.07.79 2.16v3.2c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .7Z"/>
+        </svg>
+      </a>
+    </div>
+  </div>
+</header>
+
+      
+      <div class="outer site-content site-content--reading">
+        
+          <main id="main" class="reference-reading" tabindex="-1">
+<div class="reference-article-shell">
+  <article id="post-Tinkcat模型云端部署选型" class="reference-article h-entry" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
+    <header class="reference-article__header">
+      <a class="reference-article__back" href="/archives">← 返回文章列表</a>
+      
+        <h1 class="p-name" itemprop="headline">Tinkcat模型云端部署选型</h1>
+      
+      <div class="reference-article__meta">
+        <time datetime="2026-12-26">2026年12月26日</time>
+        
+          <span aria-hidden="true">·</span>
+          <span>
+            <a href="/tags/Tinkcat/">Tinkcat</a>
+          </span>
+        
+      </div>
+    </header>
+    
+      <details class="reference-mobile-toc">
+        <summary>本页目录</summary>
+        <nav aria-label="本页目录"><ol class="reference-toc__list"><li class="reference-toc__list-item reference-toc__list-level-1"><a class="reference-toc__list-link" href="#Thinkcat-%E6%8E%A8%E7%90%86%E6%80%A7%E8%83%BD%E3%80%81%E6%88%90%E6%9C%AC%E4%B8%8E%E9%83%A8%E7%BD%B2%E5%B9%B3%E5%8F%B0%E5%AE%9E%E6%B5%8B"><span class="reference-toc__list-text">Thinkcat 推理性能、成本与部署平台实测</span></a><ol class="reference-toc__list-child"><li class="reference-toc__list-item reference-toc__list-level-2"><a class="reference-toc__list-link" href="#%E4%B8%80%E3%80%81%E6%B5%8B%E8%AF%95%E9%85%8D%E7%BD%AE"><span class="reference-toc__list-text">一、测试配置</span></a></li><li class="reference-toc__list-item reference-toc__list-level-2"><a class="reference-toc__list-link" href="#%E4%BA%8C%E3%80%81%E5%B0%8F%E8%AF%B7%E6%B1%82"><span class="reference-toc__list-text">二、小请求</span></a></li><li class="reference-toc__list-item reference-toc__list-level-2"><a class="reference-toc__list-link" href="#%E4%B8%89%E3%80%81%E7%9C%9F%E5%AE%9E%E5%9C%A8%E7%BA%BF%E6%95%B0%E6%8D%AE"><span class="reference-toc__list-text">三、真实在线数据</span></a></li><li class="reference-toc__list-item reference-toc__list-level-2"><a class="reference-toc__list-link" href="#%E5%9B%9B%E3%80%81%E5%85%A8%E9%83%A8-13-%E4%B8%87%E8%A1%8C%E4%B8%8A%E4%B8%8B%E6%96%87"><span class="reference-toc__list-text">四、全部 13 万行上下文</span></a></li><li class="reference-toc__list-item reference-toc__list-level-2"><a class="reference-toc__list-link" href="#%E4%BA%94%E3%80%81%E6%88%90%E6%9C%AC%E5%AF%B9%E6%AF%94"><span class="reference-toc__list-text">五、成本对比</span></a></li><li class="reference-toc__list-item reference-toc__list-level-2"><a class="reference-toc__list-link" href="#%E5%85%AD%E3%80%81%E7%BB%93%E8%AE%BA"><span class="reference-toc__list-text">六、结论</span></a><ol class="reference-toc__list-child"><li class="reference-toc__list-item reference-toc__list-level-3"><a class="reference-toc__list-link" href="#1-%E5%85%88%E7%A1%AE%E8%AE%A4%E7%93%B6%E9%A2%88%EF%BC%8C%E5%86%8D%E5%86%B3%E5%AE%9A%E6%98%AF%E5%90%A6%E5%8D%87%E7%BA%A7-GPU"><span class="reference-toc__list-text">1. 先确认瓶颈，再决定是否升级 GPU</span></a></li><li class="reference-toc__list-item reference-toc__list-level-3"><a class="reference-toc__list-link" href="#2-%E5%A4%A7%E8%AF%B7%E6%B1%82%E4%B8%8D%E5%8F%AA%E8%A6%81%E7%9C%8B%E6%98%BE%E5%AD%98"><span class="reference-toc__list-text">2. 大请求不只要看显存</span></a></li><li class="reference-toc__list-item reference-toc__list-level-3"><a class="reference-toc__list-link" href="#3-%E9%AB%98%E5%B3%B0%E6%9C%9F%E6%89%A9%E5%AE%B9%E6%AF%94%E5%A0%86%E5%B9%B6%E5%8F%91%E6%9B%B4%E6%9C%89%E6%95%88"><span class="reference-toc__list-text">3. 高峰期扩容比堆并发更有效</span></a></li><li class="reference-toc__list-item reference-toc__list-level-3"><a class="reference-toc__list-link" href="#4-%E6%88%90%E6%9C%AC%E6%8E%A7%E5%88%B6%E8%A6%81%E8%90%BD%E5%88%B0%E5%85%B7%E4%BD%93%E4%B8%9A%E5%8A%A1%E8%B4%9F%E8%BD%BD"><span class="reference-toc__list-text">4. 成本控制要落到具体业务负载</span></a></li></ol></li><li class="reference-toc__list-item reference-toc__list-level-2"><a class="reference-toc__list-link" href="#%E4%B8%83%E3%80%81%E9%98%BF%E9%87%8C%E4%BA%91-PAI-EAS-%E5%92%8C%E5%87%BD%E6%95%B0%E8%AE%A1%E7%AE%97-FC-%E7%9A%84%E6%AF%94%E8%BE%83"><span class="reference-toc__list-text">七、阿里云 PAI-EAS 和函数计算 FC 的比较</span></a><ol class="reference-toc__list-child"><li class="reference-toc__list-item reference-toc__list-level-3"><a class="reference-toc__list-link" href="#1-PAI-EAS%EF%BC%9A%E6%89%98%E7%AE%A1%E8%83%BD%E5%8A%9B%E6%9B%B4%E5%AE%8C%E6%95%B4%EF%BC%8C%E4%BD%86%E5%B8%B8%E9%A9%BB%E6%88%90%E6%9C%AC%E6%9B%B4%E9%AB%98"><span class="reference-toc__list-text">1. PAI-EAS：托管能力更完整，但常驻成本更高</span></a></li><li class="reference-toc__list-item reference-toc__list-level-3"><a class="reference-toc__list-link" href="#2-%E5%87%BD%E6%95%B0%E8%AE%A1%E7%AE%97-FC%EF%BC%9A%E6%9B%B4%E9%80%82%E5%90%88%E7%A8%80%E7%96%8F%E8%AF%B7%E6%B1%82%E5%92%8C%E9%97%B2%E6%97%B6%E9%99%8D%E6%9C%AC"><span class="reference-toc__list-text">2. 函数计算 FC：更适合稀疏请求和闲时降本</span></a></li><li class="reference-toc__list-item reference-toc__list-level-3"><a class="reference-toc__list-link" href="#3-%E4%B8%89%E7%B1%BB%E5%B9%B3%E5%8F%B0%E6%94%BE%E5%9C%A8%E4%B8%80%E8%B5%B7%E7%9C%8B"><span class="reference-toc__list-text">3. 三类平台放在一起看</span></a></li><li class="reference-toc__list-item reference-toc__list-level-3"><a class="reference-toc__list-link" href="#4-%E7%9B%AE%E5%89%8D%E6%80%8E%E4%B9%88%E9%80%89"><span class="reference-toc__list-text">4. 目前怎么选</span></a></li></ol></li><li class="reference-toc__list-item reference-toc__list-level-2"><a class="reference-toc__list-link" href="#%E5%85%AB%E3%80%81%E6%9C%80%E7%BB%88%E5%BB%BA%E8%AE%AE"><span class="reference-toc__list-text">八、最终建议</span></a></li></ol></li></ol></nav>
+      </details>
+    
+    <div class="reference-article__body e-content" itemprop="articleBody"><h1 id="Thinkcat-推理性能、成本与部署平台实测"><a href="#Thinkcat-推理性能、成本与部署平台实测" class="headerlink" title="Thinkcat 推理性能、成本与部署平台实测"></a>Thinkcat 推理性能、成本与部署平台实测</h1><blockquote>
+<p>更大的显存并不总能换来成比例的收益。一次真实在线数据测试告诉我们：在小请求场景下，4090 48GB 的吞吐提升超过 30%；但在几千到十几万行的真实业务数据上，24GB 反而更有性价比。</p>
+</blockquote>
+<h2 id="一、测试配置"><a href="#一、测试配置" class="headerlink" title="一、测试配置"></a>一、测试配置</h2><div class="table-scroll" role="region" aria-label="数据表格，可左右滚动查看完整内容" tabindex="0"><table>
+<thead>
+<tr>
+<th>配置项</th>
+<th>RTX 4090 24GB</th>
+<th>RTX 4090 48GB</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>模型版本</td>
+<td>Thinkcat v1.0.2</td>
+<td>Thinkcat v1.0.2</td>
+</tr>
+<tr>
+<td>推理模式</td>
+<td>fast，8 个集成成员</td>
+<td>fast，8 个集成成员</td>
+</tr>
+<tr>
+<td>节点数量</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<td>推理 Worker</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<td>KV Cache</td>
+<td>关闭</td>
+<td>关闭</td>
+</tr>
+<tr>
+<td>最大请求行数</td>
+<td>130,000</td>
+<td>130,000</td>
+</tr>
+<tr>
+<td>全量测试上下文</td>
+<td>129,832 行</td>
+<td>129,832 行</td>
+</tr>
+<tr>
+<td>公开小时价格</td>
+<td>1.98 元&#x2F;小时</td>
+<td>3.02 元&#x2F;小时</td>
+</tr>
+<tr>
+<td>页面实际费率</td>
+<td>约 1.98 元&#x2F;小时</td>
+<td>约 6.04 元&#x2F;小时</td>
+</tr>
+</tbody></table></div>
+<p>需要特别说明的是，48GB 页面显示的实际费率为 <code>0.001678 元/秒</code>，折算约 6.04 元&#x2F;小时。这个价格与公开标价不同，后续还需要用实际账单确认费率构成。</p>
+<h2 id="二、小请求"><a href="#二、小请求" class="headerlink" title="二、小请求"></a>二、小请求</h2><p>首先，用一个较小的分类请求测试了 1、2、4、8 并发。</p>
+<div class="table-scroll" role="region" aria-label="数据表格，可左右滚动查看完整内容" tabindex="0"><table>
+<thead>
+<tr>
+<th align="right">并发数</th>
+<th>指标</th>
+<th align="right">4090 24GB</th>
+<th align="right">4090 48GB</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="right">1</td>
+<td>P95 延迟</td>
+<td align="right">807ms</td>
+<td align="right">616ms</td>
+</tr>
+<tr>
+<td align="right"></td>
+<td>吞吐量</td>
+<td align="right">1.82 QPS</td>
+<td align="right">2.40 QPS</td>
+</tr>
+<tr>
+<td align="right">2</td>
+<td>P95 延迟</td>
+<td align="right">889ms</td>
+<td align="right">641ms</td>
+</tr>
+<tr>
+<td align="right"></td>
+<td>吞吐量</td>
+<td align="right">2.52 QPS</td>
+<td align="right">3.46 QPS</td>
+</tr>
+<tr>
+<td align="right">4</td>
+<td>P95 延迟</td>
+<td align="right">1,525ms</td>
+<td align="right">1,192ms</td>
+</tr>
+<tr>
+<td align="right"></td>
+<td>吞吐量</td>
+<td align="right">2.65 QPS</td>
+<td align="right">3.49 QPS</td>
+</tr>
+<tr>
+<td align="right">8</td>
+<td>P95 延迟</td>
+<td align="right">3,184ms</td>
+<td align="right">2,326ms</td>
+</tr>
+<tr>
+<td align="right"></td>
+<td>吞吐量</td>
+<td align="right">2.51 QPS</td>
+<td align="right">3.43 QPS</td>
+</tr>
+</tbody></table></div>
+<p>结果很直接：</p>
+<ul>
+<li>48GB 的吞吐提升约 **32%～37%**；</li>
+<li>各并发档位的延迟也更低；</li>
+<li>在并发 8 时，P95 从约 3.18 秒降到约 2.33 秒。</li>
+</ul>
+<p>如果业务主要是<strong>小表格、短上下文、对延迟敏感的同步请求</strong>，48GB 确实有吸引力。</p>
+<p>但真实业务请求往往不是小样本。</p>
+<h2 id="三、真实在线数据"><a href="#三、真实在线数据" class="headerlink" title="三、真实在线数据"></a>三、真实在线数据</h2><p>接下来，我们改用网站“在线体验”中的 SDSS 天体分类数据，逐步把上下文从 5,000 行增加到 50,000 行。</p>
+<div class="table-scroll" role="region" aria-label="数据表格，可左右滚动查看完整内容" tabindex="0"><table>
+<thead>
+<tr>
+<th>测试项</th>
+<th>指标</th>
+<th align="right">4090 24GB</th>
+<th align="right">4090 48GB</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>5,000 行单请求</td>
+<td>模型耗时</td>
+<td align="right">666ms</td>
+<td align="right">576ms</td>
+</tr>
+<tr>
+<td>10,000 行单请求</td>
+<td>模型耗时</td>
+<td align="right">802ms</td>
+<td align="right">752ms</td>
+</tr>
+<tr>
+<td>20,000 行单请求</td>
+<td>模型耗时</td>
+<td align="right">1,753ms</td>
+<td align="right">1,697ms</td>
+</tr>
+<tr>
+<td>50,000 行单请求</td>
+<td>模型耗时</td>
+<td align="right">6,114ms</td>
+<td align="right">5,960ms</td>
+</tr>
+</tbody></table></div>
+<p>可以看到，随着行数增加，48GB 的相对优势从约 14% 缩小到约 3%。</p>
+<p>我又测试了两种上下文规模下的最佳吞吐：</p>
+<div class="table-scroll" role="region" aria-label="数据表格，可左右滚动查看完整内容" tabindex="0"><table>
+<thead>
+<tr>
+<th>上下文规模</th>
+<th align="right">4090 24GB</th>
+<th align="right">4090 48GB</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>10,000 行最佳吞吐</td>
+<td align="right">0.918 QPS</td>
+<td align="right">0.917 QPS</td>
+</tr>
+<tr>
+<td>50,000 行最佳吞吐</td>
+<td align="right">0.134 QPS</td>
+<td align="right">0.141 QPS</td>
+</tr>
+</tbody></table></div>
+<p>在 10,000 行规模下，两者几乎持平；在 50,000 行规模下，48GB 只提升约 5%。</p>
+<p>说明：<strong>换更大的卡，并不意味着大请求的吞吐也会同比例增加。</strong></p>
+<h2 id="四、全部-13-万行上下文"><a href="#四、全部-13-万行上下文" class="headerlink" title="四、全部 13 万行上下文"></a>四、全部 13 万行上下文</h2><p>最后，使用网站中最大的航空服务满意度数据集，测试了全部 129,832 行上下文。</p>
+<div class="table-scroll" role="region" aria-label="数据表格，可左右滚动查看完整内容" tabindex="0"><table>
+<thead>
+<tr>
+<th>指标</th>
+<th align="right">4090 24GB</th>
+<th align="right">4090 48GB</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>模型内部耗时</td>
+<td align="right">39.56 秒</td>
+<td align="right">37.33 秒</td>
+</tr>
+<tr>
+<td>公网总耗时</td>
+<td align="right">54.28 秒</td>
+<td align="right">54.18 秒</td>
+</tr>
+<tr>
+<td>请求体</td>
+<td align="right">71MB</td>
+<td align="right">71MB</td>
+</tr>
+<tr>
+<td>返回结果</td>
+<td align="right">200，48 条预测</td>
+<td align="right">200，48 条预测</td>
+</tr>
+</tbody></table></div>
+<p>48GB 的模型内部耗时只快约 **5.6%**，公网总耗时几乎相同。</p>
+<p>原因：完整的大请求除了 GPU 计算，还包含 JSON 序列化与反序列化、数据清洗、预处理和公网传输。GPU 变快以后，其他环节并不会自动消失。</p>
+<p>所以，如果慢请求主要来自<strong>长上下文、请求体和排队</strong>，只换大卡很难解决全部问题。</p>
+<h2 id="五、成本对比"><a href="#五、成本对比" class="headerlink" title="五、成本对比"></a>五、成本对比</h2><div class="table-scroll" role="region" aria-label="数据表格，可左右滚动查看完整内容" tabindex="0"><table>
+<thead>
+<tr>
+<th>成本指标</th>
+<th align="right">4090 24GB</th>
+<th align="right">4090 48GB</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>公开价格&#x2F;小时</td>
+<td align="right">1.98 元</td>
+<td align="right">3.02 元</td>
+</tr>
+<tr>
+<td>公开价格&#x2F;天</td>
+<td align="right">47.52 元</td>
+<td align="right">72.48 元</td>
+</tr>
+<tr>
+<td>公开价格&#x2F;720 小时</td>
+<td align="right">1,425.60 元</td>
+<td align="right">2,174.40 元</td>
+</tr>
+<tr>
+<td>页面实际费率&#x2F;小时</td>
+<td align="right">约 1.98 元</td>
+<td align="right">约 6.04 元</td>
+</tr>
+<tr>
+<td>页面实际费率&#x2F;天</td>
+<td align="right">约 47.52 元</td>
+<td align="right">约 144.98 元</td>
+</tr>
+<tr>
+<td>10,000 行每 1,000 请求估算成本</td>
+<td align="right">约 0.60 元</td>
+<td align="right">约 0.92 元</td>
+</tr>
+<tr>
+<td>50,000 行每 1,000 请求估算成本</td>
+<td align="right">约 4.10 元</td>
+<td align="right">约 5.95 元</td>
+</tr>
+</tbody></table></div>
+<p>按公开价格计算，48GB 的小时成本比 24GB 高一半；如果按页面实际费率计算，差距还会更大。</p>
+<p>因此，在小请求提升 30% 以上的情况下，48GB 不是必选；但在大请求只快几个百分点的情况下，<strong>24GB 的性价比明显更高</strong>。</p>
+<h2 id="六、结论"><a href="#六、结论" class="headerlink" title="六、结论"></a>六、结论</h2><h3 id="1-先确认瓶颈，再决定是否升级-GPU"><a href="#1-先确认瓶颈，再决定是否升级-GPU" class="headerlink" title="1. 先确认瓶颈，再决定是否升级 GPU"></a>1. 先确认瓶颈，再决定是否升级 GPU</h3><p>小请求受益于更快的 GPU 计算；大请求还受到上下文处理、网络传输和排队限制。瓶颈不同，升级硬件的效果也完全不同。</p>
+<h3 id="2-大请求不只要看显存"><a href="#2-大请求不只要看显存" class="headerlink" title="2. 大请求不只要看显存"></a>2. 大请求不只要看显存</h3><p>我们的模型权重本身并不大，长上下文和推理配置才是主要显存与耗时来源。对于这类负载，调整 <code>max_context</code>、推理模式和 KV Cache，往往比直接换大卡更重要。</p>
+<h3 id="3-高峰期扩容比堆并发更有效"><a href="#3-高峰期扩容比堆并发更有效" class="headerlink" title="3. 高峰期扩容比堆并发更有效"></a>3. 高峰期扩容比堆并发更有效</h3><p>在 50,000 行测试中，单节点并发从 2 提高到 4、8 后，吞吐没有继续提升，P95 却明显增加。此时更合理的做法是增加节点，而不是让单节点接收更多请求。</p>
+<h3 id="4-成本控制要落到具体业务负载"><a href="#4-成本控制要落到具体业务负载" class="headerlink" title="4. 成本控制要落到具体业务负载"></a>4. 成本控制要落到具体业务负载</h3><p>不能只比较“每小时多少钱”，还要看每 1,000 次预测成本、实际并发能力和用户可接受的等待时间。</p>
+<h2 id="七、阿里云-PAI-EAS-和函数计算-FC-的比较"><a href="#七、阿里云-PAI-EAS-和函数计算-FC-的比较" class="headerlink" title="七、阿里云 PAI-EAS 和函数计算 FC 的比较"></a>七、阿里云 PAI-EAS 和函数计算 FC 的比较</h2><p>除了共绩的两种 4090 规格，我此前也完成过阿里云 PAI-EAS 的自定义模型部署。需要说明的是：<strong>EAS 那次运行的是 KumoTabular 测试服务，并不是本文的 Thinkcat v1.0.2</strong>。因此，EAS 部分主要用于比较平台能力和计费方式，而不是直接比较模型推理速度。</p>
+<h3 id="1-PAI-EAS：托管能力更完整，但常驻成本更高"><a href="#1-PAI-EAS：托管能力更完整，但常驻成本更高" class="headerlink" title="1. PAI-EAS：托管能力更完整，但常驻成本更高"></a>1. PAI-EAS：托管能力更完整，但常驻成本更高</h3><p>此前 EAS 测试采用了自定义镜像、FastAPI、OSS 模型包和 A10 GPU，最终健康检查返回 200，模型加载和 CUDA 均正常。</p>
+<div class="table-scroll" role="region" aria-label="数据表格，可左右滚动查看完整内容" tabindex="0"><table>
+<thead>
+<tr>
+<th>项目</th>
+<th>当时测试配置&#x2F;结果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>模型</td>
+<td>KumoTabular 测试服务</td>
+</tr>
+<tr>
+<td>部署方式</td>
+<td>PAI-EAS 自定义镜像 + FastAPI</td>
+</tr>
+<tr>
+<td>GPU</td>
+<td>单张 A10 24GB</td>
+</tr>
+<tr>
+<td>副本</td>
+<td>1</td>
+</tr>
+<tr>
+<td>系统盘</td>
+<td>100GiB</td>
+</tr>
+<tr>
+<td>控制台计算价格</td>
+<td>10.5 元&#x2F;小时</td>
+</tr>
+<tr>
+<td>超出免费 30GiB 的磁盘参考成本</td>
+<td>约 0.147 元&#x2F;小时</td>
+</tr>
+<tr>
+<td>参考综合成本</td>
+<td>约 10.647 元&#x2F;小时</td>
+</tr>
+<tr>
+<td>500 元试用额度</td>
+<td>约可覆盖 47 小时参考成本</td>
+</tr>
+</tbody></table></div>
+<p>EAS 的优势在于托管能力：自定义容器、健康检查、日志与事件、滚动更新、定时和水平扩缩容，以及异步队列。对于后续需要生产治理的服务，这些能力比自己维护一批 GPU 服务器更省事。</p>
+<p>但它的成本口径也必须看清：<strong>普通自定义 EAS 主要按资源占用时长计费，而不是按 API 调用次数计费</strong>。没有请求时，只要实例仍在运行，通常就会持续产生费用。</p>
+<h3 id="2-函数计算-FC：更适合稀疏请求和闲时降本"><a href="#2-函数计算-FC：更适合稀疏请求和闲时降本" class="headerlink" title="2. 函数计算 FC：更适合稀疏请求和闲时降本"></a>2. 函数计算 FC：更适合稀疏请求和闲时降本</h3><p>函数计算 FC 更接近“按请求弹性伸缩的 Serverless GPU”。如果最小实例数设为 0，没有请求时可以不保留 GPU 实例，这对每天只有少量调用的服务很有吸引力。</p>
+<p>以 Ampere 24GB 为例，按官网普通阶梯价粗略估算：</p>
+<div class="table-scroll" role="region" aria-label="数据表格，可左右滚动查看完整内容" tabindex="0"><table>
+<thead>
+<tr>
+<th>状态</th>
+<th align="right">GPU 部分参考价</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>活跃推理</td>
+<td align="right">约 17.11 元&#x2F;小时</td>
+</tr>
+<tr>
+<td>浅休眠保活</td>
+<td align="right">约 2.85 元&#x2F;小时</td>
+</tr>
+</tbody></table></div>
+<p>这些价格还不包括 vCPU、内存、磁盘和调用次数费用。由此可见，FC 活跃计算的单价并不低，<strong>它的优势来自“没有请求时少花钱”，而不是“每次计算都更便宜”</strong>。</p>
+<p>FC 的另一个关键问题是冷启动。GPU 冷启动可能达到分钟级，如果忙时完全依赖最小实例数 0，第一批请求可能无法满足低延迟要求。因此，快速通道仍需要保留浅休眠或热实例。</p>
+<h3 id="3-三类平台放在一起看"><a href="#3-三类平台放在一起看" class="headerlink" title="3. 三类平台放在一起看"></a>3. 三类平台放在一起看</h3><div class="table-scroll" role="region" aria-label="数据表格，可左右滚动查看完整内容" tabindex="0"><table>
+<thead>
+<tr>
+<th>平台</th>
+<th>主要计费特点</th>
+<th>优势</th>
+<th>主要限制</th>
+<th>更适合</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>共绩 Serverless</td>
+<td>4090 24GB 1.98 元&#x2F;小时，48GB 3.02 元&#x2F;小时</td>
+<td>小时成本低，部署路径已跑通，支持弹性节点</td>
+<td>大请求仍有冷启动和排队，需关注实际费率</td>
+<td>当前 Thinkcat 测试、按需扩容和成本敏感业务</td>
+</tr>
+<tr>
+<td>阿里云 PAI-EAS</td>
+<td>参考综合成本约 10.647 元&#x2F;小时</td>
+<td>托管、监控、扩缩容、异步队列和发布能力更完整</td>
+<td>常驻成本较高，无请求也可能计费</td>
+<td>更看重平台治理和正式生产能力的场景</td>
+</tr>
+<tr>
+<td>阿里云函数计算 FC</td>
+<td>活跃 GPU 单价较高，浅休眠成本较低，可缩容到 0</td>
+<td>稀疏请求和闲时降本，按请求弹性</td>
+<td>冷启动、函数化改造成本、持续活跃成本较高</td>
+<td>调用稀疏、允许等待、低谷时间长的业务</td>
+</tr>
+</tbody></table></div>
+<h3 id="4-目前怎么选"><a href="#4-目前怎么选" class="headerlink" title="4. 目前怎么选"></a>4. 目前怎么选</h3><ul>
+<li><strong>当前主服务和性价比对照测试</strong>：继续使用共绩 4090 24GB；</li>
+<li><strong>后续需要更完整的托管、监控和生产治理</strong>：保留 PAI-EAS 作为候选，但先评估常驻成本；</li>
+<li><strong>每天只有少量请求、希望低谷不保留 GPU</strong>：可以测试 FC 最小实例数 0； <strong>忙时必须快速返回</strong>：无论共绩、EAS 还是 FC，都应保留热<br>-节点或热实例，不能只依赖冷启动扩容。</li>
+</ul>
+<p>换句话说要把<strong>真实 QPS、忙时延迟、低谷时长和运维成本</strong>放在一起计算。</p>
+<h2 id="八、最终建议"><a href="#八、最终建议" class="headerlink" title="八、最终建议"></a>八、最终建议</h2><div class="table-scroll" role="region" aria-label="数据表格，可左右滚动查看完整内容" tabindex="0"><table>
+<thead>
+<tr>
+<th>使用场景</th>
+<th>更建议</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>小请求、对延迟特别敏感</td>
+<td>4090 48GB 有优势</td>
+</tr>
+<tr>
+<td>几千到几万行真实业务数据</td>
+<td><strong>4090 24GB 性价比更高</strong></td>
+</tr>
+<tr>
+<td>全部 13 万行上下文</td>
+<td>两者都可用，48GB 提速有限</td>
+</tr>
+<tr>
+<td>高峰期需要提高吞吐</td>
+<td>优先增加 24GB 节点</td>
+</tr>
+<tr>
+<td>更大显存需求或后续更大模型</td>
+<td>再考虑 4090 48GB</td>
+</tr>
+</tbody></table></div>
+<p>综合这次测试，<strong>现阶段会优先保留 4090 24GB，并通过异步大请求、控制单节点并发和增加节点来应对流量波动，而不是直接升级到 48GB。</strong></p>
+</div>
+    <footer class="reference-article__footer">
+      <span>标签</span><a href="/tags/Tinkcat/">Tinkcat</a>
+    </footer>
+  </article>
+  
+    <aside class="reference-toc" aria-label="本页目录"><p>本页目录</p><ol class="reference-toc__list"><li class="reference-toc__list-item reference-toc__list-level-1"><a class="reference-toc__list-link" href="#Thinkcat-%E6%8E%A8%E7%90%86%E6%80%A7%E8%83%BD%E3%80%81%E6%88%90%E6%9C%AC%E4%B8%8E%E9%83%A8%E7%BD%B2%E5%B9%B3%E5%8F%B0%E5%AE%9E%E6%B5%8B"><span class="reference-toc__list-text">Thinkcat 推理性能、成本与部署平台实测</span></a><ol class="reference-toc__list-child"><li class="reference-toc__list-item reference-toc__list-level-2"><a class="reference-toc__list-link" href="#%E4%B8%80%E3%80%81%E6%B5%8B%E8%AF%95%E9%85%8D%E7%BD%AE"><span class="reference-toc__list-text">一、测试配置</span></a></li><li class="reference-toc__list-item reference-toc__list-level-2"><a class="reference-toc__list-link" href="#%E4%BA%8C%E3%80%81%E5%B0%8F%E8%AF%B7%E6%B1%82"><span class="reference-toc__list-text">二、小请求</span></a></li><li class="reference-toc__list-item reference-toc__list-level-2"><a class="reference-toc__list-link" href="#%E4%B8%89%E3%80%81%E7%9C%9F%E5%AE%9E%E5%9C%A8%E7%BA%BF%E6%95%B0%E6%8D%AE"><span class="reference-toc__list-text">三、真实在线数据</span></a></li><li class="reference-toc__list-item reference-toc__list-level-2"><a class="reference-toc__list-link" href="#%E5%9B%9B%E3%80%81%E5%85%A8%E9%83%A8-13-%E4%B8%87%E8%A1%8C%E4%B8%8A%E4%B8%8B%E6%96%87"><span class="reference-toc__list-text">四、全部 13 万行上下文</span></a></li><li class="reference-toc__list-item reference-toc__list-level-2"><a class="reference-toc__list-link" href="#%E4%BA%94%E3%80%81%E6%88%90%E6%9C%AC%E5%AF%B9%E6%AF%94"><span class="reference-toc__list-text">五、成本对比</span></a></li><li class="reference-toc__list-item reference-toc__list-level-2"><a class="reference-toc__list-link" href="#%E5%85%AD%E3%80%81%E7%BB%93%E8%AE%BA"><span class="reference-toc__list-text">六、结论</span></a><ol class="reference-toc__list-child"><li class="reference-toc__list-item reference-toc__list-level-3"><a class="reference-toc__list-link" href="#1-%E5%85%88%E7%A1%AE%E8%AE%A4%E7%93%B6%E9%A2%88%EF%BC%8C%E5%86%8D%E5%86%B3%E5%AE%9A%E6%98%AF%E5%90%A6%E5%8D%87%E7%BA%A7-GPU"><span class="reference-toc__list-text">1. 先确认瓶颈，再决定是否升级 GPU</span></a></li><li class="reference-toc__list-item reference-toc__list-level-3"><a class="reference-toc__list-link" href="#2-%E5%A4%A7%E8%AF%B7%E6%B1%82%E4%B8%8D%E5%8F%AA%E8%A6%81%E7%9C%8B%E6%98%BE%E5%AD%98"><span class="reference-toc__list-text">2. 大请求不只要看显存</span></a></li><li class="reference-toc__list-item reference-toc__list-level-3"><a class="reference-toc__list-link" href="#3-%E9%AB%98%E5%B3%B0%E6%9C%9F%E6%89%A9%E5%AE%B9%E6%AF%94%E5%A0%86%E5%B9%B6%E5%8F%91%E6%9B%B4%E6%9C%89%E6%95%88"><span class="reference-toc__list-text">3. 高峰期扩容比堆并发更有效</span></a></li><li class="reference-toc__list-item reference-toc__list-level-3"><a class="reference-toc__list-link" href="#4-%E6%88%90%E6%9C%AC%E6%8E%A7%E5%88%B6%E8%A6%81%E8%90%BD%E5%88%B0%E5%85%B7%E4%BD%93%E4%B8%9A%E5%8A%A1%E8%B4%9F%E8%BD%BD"><span class="reference-toc__list-text">4. 成本控制要落到具体业务负载</span></a></li></ol></li><li class="reference-toc__list-item reference-toc__list-level-2"><a class="reference-toc__list-link" href="#%E4%B8%83%E3%80%81%E9%98%BF%E9%87%8C%E4%BA%91-PAI-EAS-%E5%92%8C%E5%87%BD%E6%95%B0%E8%AE%A1%E7%AE%97-FC-%E7%9A%84%E6%AF%94%E8%BE%83"><span class="reference-toc__list-text">七、阿里云 PAI-EAS 和函数计算 FC 的比较</span></a><ol class="reference-toc__list-child"><li class="reference-toc__list-item reference-toc__list-level-3"><a class="reference-toc__list-link" href="#1-PAI-EAS%EF%BC%9A%E6%89%98%E7%AE%A1%E8%83%BD%E5%8A%9B%E6%9B%B4%E5%AE%8C%E6%95%B4%EF%BC%8C%E4%BD%86%E5%B8%B8%E9%A9%BB%E6%88%90%E6%9C%AC%E6%9B%B4%E9%AB%98"><span class="reference-toc__list-text">1. PAI-EAS：托管能力更完整，但常驻成本更高</span></a></li><li class="reference-toc__list-item reference-toc__list-level-3"><a class="reference-toc__list-link" href="#2-%E5%87%BD%E6%95%B0%E8%AE%A1%E7%AE%97-FC%EF%BC%9A%E6%9B%B4%E9%80%82%E5%90%88%E7%A8%80%E7%96%8F%E8%AF%B7%E6%B1%82%E5%92%8C%E9%97%B2%E6%97%B6%E9%99%8D%E6%9C%AC"><span class="reference-toc__list-text">2. 函数计算 FC：更适合稀疏请求和闲时降本</span></a></li><li class="reference-toc__list-item reference-toc__list-level-3"><a class="reference-toc__list-link" href="#3-%E4%B8%89%E7%B1%BB%E5%B9%B3%E5%8F%B0%E6%94%BE%E5%9C%A8%E4%B8%80%E8%B5%B7%E7%9C%8B"><span class="reference-toc__list-text">3. 三类平台放在一起看</span></a></li><li class="reference-toc__list-item reference-toc__list-level-3"><a class="reference-toc__list-link" href="#4-%E7%9B%AE%E5%89%8D%E6%80%8E%E4%B9%88%E9%80%89"><span class="reference-toc__list-text">4. 目前怎么选</span></a></li></ol></li><li class="reference-toc__list-item reference-toc__list-level-2"><a class="reference-toc__list-link" href="#%E5%85%AB%E3%80%81%E6%9C%80%E7%BB%88%E5%BB%BA%E8%AE%AE"><span class="reference-toc__list-text">八、最终建议</span></a></li></ol></li></ol></aside>
+  
+</div>
+</main>
+        
+      </div>
+      <footer id="footer">
+  <div class="outer reference-footer-grid">
+    <section>
+      <h2>快速阅读</h2>
+      <a href="/archives/">全部文章</a>
+      <a href="/tags/LLM/">大模型与 RAG</a>
+      <a href="/tags/ai-agent/">Agent 实战</a>
+    </section>
+    <section>
+      <h2>技术专题</h2>
+      <a href="/tags/Fast-api%E7%9A%84%E5%9F%BA%E7%A1%80%E7%9F%A5%E8%AF%86">Python 与 FastAPI</a>
+      <a href="/tags/AWS">AWS 云服务</a>
+      <a href="/archives">项目复盘</a>
+    </section>
+    <section>
+      <h2>站内索引</h2>
+      <a href="/tags/LLM/">标签：LLM</a>
+      <a href="/tags/ai-agent/">标签：AI Agent</a>
+      <a href="/archives/">按时间浏览</a>
+    </section>
+    <section>
+      <h2>关于本站</h2>
+      <a href="/">首页</a>
+      <a href="/archives">文章归档</a>
+      <span>记录学习，也分享实践。</span>
+    </section>
+  </div>
+  <div class="outer">
+    <div id="footer-info" class="inner">
+      
+      Powered by <a href="https://hexo.io/" target="_blank" rel="noopener">Hexo</a>
+    </div>
+  </div>
+</footer>
+
+    </div>
+    
+
+
+<script src="/js/jquery-3.6.4.min.js"></script>
+
+
+
+  
+<script src="/fancybox/jquery.fancybox.min.js"></script>
+
+
+
+
+<script src="/js/script.js"></script>
+
+
+
+
+
+  </div>
+  <script src="/js/responsive.js" defer></script>
+</body>
+</html>
