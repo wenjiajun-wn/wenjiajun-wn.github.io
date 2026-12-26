@@ -721,6 +721,27 @@ html { scroll-padding-top: 88px; }
 .reference-article__body pre { max-width: 100%; overflow-x: auto; }
 .reference-article__body iframe, .reference-article__body video { max-width: 100%; }
 .reference-article__body .table-scroll table { width: 100%; overflow-wrap: normal; }
+
+:is(#post-TabPFN与AutoML的技术革命, #post-Thinkcat模型云端部署选型) .table-scroll > table {
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+:is(#post-TabPFN与AutoML的技术革命, #post-Thinkcat模型云端部署选型) .table-scroll :is(th, td) {
+  border: 1px solid var(--ref-primary-lighter);
+  min-width: 5em;
+}
+
+:is(#post-TabPFN与AutoML的技术革命, #post-Thinkcat模型云端部署选型) .table-scroll th {
+  background: var(--ref-card);
+  color: var(--ref-primary-darkest);
+  font-weight: 700;
+}
+
+:is(#post-TabPFN与AutoML的技术革命, #post-Thinkcat模型云端部署选型) .table-scroll [align="right"] {
+  text-align: right;
+}
+
 .reference-mobile-toc { display: none; }
 .reference-pagination { display: flex; flex-wrap: wrap; gap: 8px; }
 .reference-pagination .page-number, .reference-pagination .extend { min-width: 44px; min-height: 44px; margin: 0; padding-inline: 10px; }
